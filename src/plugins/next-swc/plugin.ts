@@ -72,7 +72,7 @@ export function vitePluginNextSwc(
               ...(isServerWatchIgnoredArray
                 ? serverWatchIgnored
                 : [serverWatchIgnored]),
-              "/.next/",
+              "**/.next/**",
             ].filter(isDefined),
           },
         },
