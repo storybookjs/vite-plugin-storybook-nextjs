@@ -137,4 +137,27 @@ describe("vitePluginNextSwc env detection", () => {
 
     expect(lastCallArg?.isServerEnvironment).toBe(true);
   });
+
+  it("ignores .next build directories in server.watch.ignored while preserving existing entries", async () => {
+    process.env.VITEST = "false";
+    vi.resetModules();
+    await setupMocks();
+
+    const { vitePluginNextSwc } = await import("./plugin");
+
+    const nextConfigResolver = createPromiseWithResolvers<NextConfigComplete>();
+    nextConfigResolver.resolve(nextConfig);
+
+    const plugin = vitePluginNextSwc("/root", nextConfigResolver);
+
+    const result = await plugin.config?.(
+      { server: { watch: { ignored: ["**/custom/**"] } } },
+      { mode: "development" } as never,
+    );
+
+    expect(result?.server?.watch?.ignored).toEqual([
+      "**/custom/**",
+      "**/.next/**",
+    ]);
+  });
 });
